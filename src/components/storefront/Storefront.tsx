@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { useCart } from '@/context/CartContext';
 import { Product, SiteContentMap } from '@/types';
 
@@ -96,6 +97,7 @@ export function Storefront({ content, products }: StorefrontProps) {
         </button>
         <nav className={`nav-links${menuOpen ? ' open' : ''}`} aria-label="Main navigation">
           <a href="#home" onClick={closeMenu}>Home</a>
+          <a href="#shop" onClick={closeMenu}>Shop</a>
           <a href="#about" onClick={closeMenu}>About</a>
           <a href="#notes" onClick={closeMenu}>Features</a>
           <a href="#reviews" onClick={closeMenu}>Reviews</a>
@@ -259,6 +261,71 @@ export function Storefront({ content, products }: StorefrontProps) {
           </div>
         </section>
 
+        {/* ======================== PRODUCT CATALOGUE ======================== */}
+        {products.length > 0 && (
+          <section className="catalogue section-wrap" id="shop">
+            <p className="eyebrow centered">— &nbsp; SHOP THE COLLECTION &nbsp; —</p>
+            <h2 className="centered">
+              Curated Perfumes <em>& Pure Attars.</em>
+            </h2>
+            <div className="catalogue-grid">
+              {products.map((item) => {
+                const itemPrice = item.discount_price || item.price;
+                const itemOriginal = item.discount_price ? item.price : null;
+                const itemOff = itemOriginal
+                  ? Math.round(((itemOriginal - itemPrice) / itemOriginal) * 100)
+                  : 0;
+                const thumb =
+                  item.images?.find((img) => img.is_thumbnail)?.image_url ||
+                  item.images?.[0]?.image_url ||
+                  'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80';
+                const soldOut = item.stock_quantity <= 0;
+
+                return (
+                  <article className="catalogue-card" key={item.id}>
+                    <div className="catalogue-image">
+                      <Image
+                        src={thumb}
+                        alt={item.title}
+                        fill
+                        sizes="(max-width: 600px) 90vw, (max-width: 850px) 45vw, 30vw"
+                        className="object-cover"
+                      />
+                      {soldOut && <span className="sold-out-tag">Sold Out</span>}
+                    </div>
+                    <div className="catalogue-info">
+                      <span className="catalogue-volume">
+                        {item.volume || '100ml'} ·{' '}
+                        {item.category_type === 'attar' ? 'Pure Attar Oil' : 'Eau de Parfum'}
+                      </span>
+                      <h3>{item.title}</h3>
+                      <p className="catalogue-desc">{item.short_description}</p>
+                      <div className="price-line catalogue-price">
+                        <strong>
+                          {currency} {itemPrice.toLocaleString()}
+                        </strong>
+                        {itemOriginal && (
+                          <del>
+                            {currency} {itemOriginal.toLocaleString()}
+                          </del>
+                        )}
+                        {itemOriginal && <span className="sale-tag">{itemOff}% OFF</span>}
+                      </div>
+                      <button
+                        className="button button-small"
+                        disabled={soldOut}
+                        onClick={() => addToCart(item)}
+                      >
+                        {soldOut ? 'Sold Out' : '🛒 Add to Cart'}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         {/* ============================ REVIEWS ============================ */}
         <section className="reviews section-wrap" id="reviews">
           <p className="eyebrow centered">— &nbsp; WHAT OUR CUSTOMERS SAY &nbsp; —</p>
@@ -401,7 +468,7 @@ export function Storefront({ content, products }: StorefrontProps) {
 
       {/* ============================ FOOTER ============================ */}
       <footer className="site-footer">
-        <a className="brand" href="#home">
+        <a className="brand" href="/admin/login" title="Admin login">
           <span className="brand-mark">♛</span>
           <span>
             <strong>{siteName}</strong>
@@ -410,6 +477,7 @@ export function Storefront({ content, products }: StorefrontProps) {
         </a>
         <nav>
           <a href="#home">Home</a>
+          <a href="#shop">Shop</a>
           <a href="#about">About</a>
           <a href="#notes">Features</a>
           <a href="#reviews">Reviews</a>
