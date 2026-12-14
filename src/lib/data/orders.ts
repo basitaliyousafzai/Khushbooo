@@ -83,6 +83,45 @@ export const FALLBACK_ORDERS: Order[] = [
 ];
 
 /**
+ * Demo mode (no Supabase keys configured): orders live in localStorage so that
+ * status changes, dispatches and new checkout orders actually persist instead of
+ * reverting to the hardcoded fallback list on every refresh.
+ */
+const DEMO_ORDERS_KEY = 'khushbooo_demo_orders';
+
+export function isDemoOrdersMode(): boolean {
+  return typeof window !== 'undefined' && !isSupabaseConfigured();
+}
+
+export function loadDemoOrders(): Order[] {
+  if (typeof window === 'undefined') return FALLBACK_ORDERS;
+  try {
+    const raw = localStorage.getItem(DEMO_ORDERS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed as Order[];
+    }
+  } catch (e) {
+    // Corrupt store — reseed below
+  }
+  const seeded = FALLBACK_ORDERS.map((o) => ({ ...o }));
+  try {
+    localStorage.setItem(DEMO_ORDERS_KEY, JSON.stringify(seeded));
+  } catch (e) {
+    // Storage unavailable — work in memory for this page load
+  }
+  return seeded;
+}
+
+function saveDemoOrders(orders: Order[]) {
+  try {
+    localStorage.setItem(DEMO_ORDERS_KEY, JSON.stringify(orders));
+  } catch (e) {
+    // Ignore quota / private-mode errors
+  }
+}
+
+/**
  * Place a Cash on Delivery Order (Atomic stock deduction)
  */
 export async function placeOrder(orderData: {
@@ -100,13 +139,39 @@ export async function placeOrder(orderData: {
     unit_price: number;
   }[];
 }): Promise<{ success: boolean; order_id?: string; order_number?: number; error?: string }> {
-  if (!isSupabaseConfigured()) {
-    const mockOrderNum = Math.floor(1000 + Math.random() * 9000);
-    return {
-      success: true,
-      order_id: `ord-${Date.now()}`,
-      order_number: mockOrderNum,
-    };
+  // Demo mode: persist the order locally so it shows up in the admin panel
+  if (isDemoOrdersMode()) {
+    try {
+      const demoOrders = loadDemoOrders();
+      const nextNumber =
+        demoOrders.reduce((max, o) => Math.max(max, Number(o.order_number) || 0), 1042) + 1;
+      const newOrder: Order = {
+        id: `ord-${Date.now()}`,
+        order_number: nextNumber,
+        customer_name: orderData.customer_name,
+        customer_phone: orderData.customer_phone,
+        customer_email: orderData.customer_email || null,
+        shipping_address: orderData.shipping_address,
+        city: orderData.city,
+        order_notes: orderData.order_notes || null,
+        total_amount: orderData.total_amount,
+        status: 'Pending',
+        courier_name: null,
+        courier_tracking_id: null,
+        dispatched_at: null,
+        created_at: new Date().toISOString(),
+        items: orderData.items.map((item) => ({ ...item })),
+      };
+      demoOrders.unshift(newOrder);
+      saveDemoOrders(demoOrders);
+      return {
+        success: true,
+        order_id: newOrder.id,
+        order_number: newOrder.order_number,
+      };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Could not save order.' };
+    }
   }
 
   try {
@@ -222,6 +287,15 @@ export async function placeOrder(orderData: {
  * Fetch all orders for Admin Order Dispatch Manager
  */
 export async function getOrders(filterStatus?: OrderStatus | 'All'): Promise<Order[]> {
+  // Demo mode: read from the persistent local store (no Supabase configured)
+  if (isDemoOrdersMode()) {
+    const demoOrders = loadDemoOrders();
+    if (filterStatus && filterStatus !== 'All') {
+      return demoOrders.filter((o) => o.status === filterStatus);
+    }
+    return demoOrders;
+  }
+
   // If running on client, fetch via secure Admin API endpoint (bypasses RLS)
   if (typeof window !== 'undefined') {
     try {
@@ -280,6 +354,39 @@ export async function updateOrderStatus(
   status: OrderStatus,
   courierDetails?: { courier_name: string; courier_tracking_id: string }
 ): Promise<{ success: boolean; error?: string }> {
+  // Demo mode: persist status changes to the local store so they stick
+  if (isDemoOrdersMode()) {
+    try {
+      const demoOrders = loadDemoOrders();
+      const index = demoOrders.findIndex((o) => o.id === orderId);
+      if (index === -1) {
+        return { success: false, error: 'Order not found in local demo store.' };
+      }
+
+      const updated: Order = { ...demoOrders[index], status };
+      if (status === 'Dispatched' && courierDetails) {
+        updated.courier_name = courierDetails.courier_name || null;
+        updated.courier_tracking_id = courierDetails.courier_tracking_id || null;
+        updated.dispatched_at = new Date().toISOString();
+      }
+      demoOrders[index] = updated;
+      saveDemoOrders(demoOrders);
+
+      try {
+        const stored = JSON.parse(localStorage.getItem('admin_read_order_ids') || '[]');
+        if (!stored.includes(orderId)) {
+          stored.push(orderId);
+          localStorage.setItem('admin_read_order_ids', JSON.stringify(stored));
+        }
+        window.dispatchEvent(new CustomEvent('order-read', { detail: { orderId } }));
+      } catch (e) {}
+
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Failed to update order status' };
+    }
+  }
+
   // If on client, update via secure Admin API route
   if (typeof window !== 'undefined') {
     try {
@@ -363,8 +470,8 @@ export async function trackOrder(
   error?: string;
 }> {
   // Fallback demo tracking for when Supabase is offline
-  if (!isSupabaseConfigured()) {
-    const match = FALLBACK_ORDERS.find((o) => o.order_number === orderNumber);
+  if (isDemoOrdersMode()) {
+    const match = loadDemoOrders().find((o) => o.order_number === orderNumber);
     if (match && match.customer_phone.endsWith(phoneLast4)) {
       return {
         found: true,

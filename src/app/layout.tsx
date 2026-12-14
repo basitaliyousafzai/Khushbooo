@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { DM_Sans, Playfair_Display } from 'next/font/google';
 import './globals.css';
 import { CartProvider } from '@/context/CartContext';
+import { CartDrawer } from '@/components/storefront/CartDrawer';
 import { CheckoutModal } from '@/components/storefront/CheckoutModal';
 import { StructuredData } from '@/components/seo/StructuredData';
 
@@ -111,6 +112,7 @@ export default function RootLayout({
       >
         <CartProvider>
           {children}
+          <CartDrawer />
           <CheckoutModal />
         </CartProvider>
       </body>

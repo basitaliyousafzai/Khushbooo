@@ -47,8 +47,13 @@ const config: Config = {
         "shimmer": "shimmer 2.5s infinite linear",
         "marquee": "marquee 45s linear infinite",
         "marquee-reverse": "marquee-reverse 45s linear infinite",
+        "slideIn": "slideIn 0.25s ease-out",
       },
       keyframes: {
+        slideIn: {
+          from: { transform: "translateX(100%)" },
+          to: { transform: "translateX(0)" },
+        },
         float: {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-10px)" },

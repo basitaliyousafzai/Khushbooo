@@ -10,13 +10,6 @@ interface StorefrontProps {
   products: Product[];
 }
 
-function buildWhatsAppUrl(raw: string | undefined, productTitle: string): string {
-  const base = (raw || '').trim() || 'https://wa.me/923001234567';
-  const text = `Hi, I want to order ${productTitle} from Khushbooo.`;
-  const separator = base.includes('?') ? '&' : '?';
-  return `${base}${separator}text=${encodeURIComponent(text)}`;
-}
-
 const TEMPLATE_NOTES = {
   top: 'Citrus, Bergamot',
   middle: 'Rose, Jasmine',
@@ -24,7 +17,7 @@ const TEMPLATE_NOTES = {
 };
 
 export function Storefront({ content, products }: StorefrontProps) {
-  const { cart, addToCart, setIsCheckoutOpen } = useCart();
+  const { cart, totalItems, addToCart, setIsCartOpen, setIsCheckoutOpen } = useCart();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [newsletterMessage, setNewsletterMessage] = useState('');
@@ -56,11 +49,6 @@ export function Storefront({ content, products }: StorefrontProps) {
     ? featured.base_notes.join(', ')
     : TEMPLATE_NOTES.base;
 
-  const whatsappUrl = buildWhatsAppUrl(
-    content.social_whatsapp,
-    featured?.title || 'perfume'
-  );
-
   const handleAddToCart = () => {
     if (!featured) return;
     addToCart(featured);
@@ -71,7 +59,18 @@ export function Storefront({ content, products }: StorefrontProps) {
       setIsCheckoutOpen(true);
       return;
     }
-    handleAddToCart();
+    if (!featured) return;
+    // Add silently (no drawer) and open the order form directly
+    addToCart(featured, 1, false);
+    setIsCheckoutOpen(true);
+  };
+
+  const handleHeaderAction = () => {
+    if (totalItems > 0) {
+      setIsCartOpen(true);
+      return;
+    }
+    document.getElementById('order')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const closeMenu = () => setMenuOpen(false);
@@ -103,7 +102,9 @@ export function Storefront({ content, products }: StorefrontProps) {
           <a href="#reviews" onClick={closeMenu}>Reviews</a>
           <a href="#faq" onClick={closeMenu}>FAQ</a>
         </nav>
-        <a className="button button-small" href="#order">🛒 Buy Now</a>
+        <button className="button button-small" onClick={handleHeaderAction}>
+          🛒 {totalItems > 0 ? `Cart (${totalItems})` : 'Buy Now'}
+        </button>
       </header>
 
       <main>
@@ -455,11 +456,8 @@ export function Storefront({ content, products }: StorefrontProps) {
           </div>
           <div className="order-action">
             <strong>{currencyPrice}</strong>
-            <a className="button" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-              Order on WhatsApp →
-            </a>
-            <button className="text-link order-form-link" onClick={handleOrderForm}>
-              or fill the order form →
+            <button className="button" onClick={handleOrderForm}>
+              Order Now →
             </button>
             <small>Cash on Delivery available across Pakistan.</small>
           </div>
