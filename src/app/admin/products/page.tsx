@@ -7,7 +7,6 @@ import {
   Plus,
   Edit2,
   Trash2,
-  Box,
   Flame,
   Search,
   CheckCircle,
@@ -253,14 +252,13 @@ export default function ProductsManagerPage() {
                     <th className="py-3 px-3">Price</th>
                     <th className="py-3 px-3">Current Stock</th>
                     <th className="py-3 px-3">Quick Stock Action</th>
-                    <th className="py-3 px-3">3D Asset</th>
                     <th className="py-3 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gold/10">
                   {filteredProducts.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-champagne/50">
+                      <td colSpan={5} className="py-12 text-center text-champagne/50">
                         No flacons match your search.
                       </td>
                     </tr>
@@ -344,20 +342,6 @@ export default function ProductsManagerPage() {
                               <PackagePlus className="w-3.5 h-3.5" />
                               <span>Adjust Stock</span>
                             </button>
-                          </td>
-
-                          {/* 3D Asset Status */}
-                          <td className="py-4 px-3">
-                            {prod.model_3d_url ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wider bg-gold/15 border border-gold/30 text-gold font-medium">
-                                <Box className="w-3 h-3" />
-                                <span>Custom .glb</span>
-                              </span>
-                            ) : (
-                              <span className="text-[11px] text-champagne/50">
-                                Procedural 3D
-                              </span>
-                            )}
                           </td>
 
                           {/* Actions */}

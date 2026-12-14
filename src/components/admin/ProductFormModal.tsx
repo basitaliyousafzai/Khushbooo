@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { X, Upload, Plus, Trash2, Check, Box, Loader2 } from 'lucide-react';
+import { X, Upload, Plus, Trash2, Check, Loader2 } from 'lucide-react';
 import { Product } from '@/types';
 import { saveProduct, uploadAssetToStorage } from '@/lib/data/products';
 
@@ -37,7 +37,6 @@ export function ProductFormModal({ product, isOpen, onClose, onSaved }: ProductF
   const [volume, setVolume] = useState('100ml Extrait Spray');
   const [shortDesc, setShortDesc] = useState('');
   const [longDesc, setLongDesc] = useState('');
-  const [model3dUrl, setModel3dUrl] = useState('');
   const [isFeatured, setIsFeatured] = useState(false);
 
   // Tag inputs
@@ -55,7 +54,6 @@ export function ProductFormModal({ product, isOpen, onClose, onSaved }: ProductF
   const [newImageUrl, setNewImageUrl] = useState('');
 
   const [uploadingImage, setUploadingImage] = useState(false);
-  const [uploadingModel, setUploadingModel] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -81,7 +79,6 @@ export function ProductFormModal({ product, isOpen, onClose, onSaved }: ProductF
       setVolume(product.volume || '100ml Extrait Spray');
       setShortDesc(product.short_description || '');
       setLongDesc(product.long_description || '');
-      setModel3dUrl(product.model_3d_url || '');
       setIsFeatured(product.is_featured || false);
       setTopNotes(product.top_notes || []);
       setMiddleNotes(product.middle_notes || []);
@@ -103,7 +100,6 @@ export function ProductFormModal({ product, isOpen, onClose, onSaved }: ProductF
       setVolume('100ml Extrait Spray');
       setShortDesc('');
       setLongDesc('');
-      setModel3dUrl('');
       setIsFeatured(false);
       setTopNotes([]);
       setMiddleNotes([]);
@@ -156,25 +152,6 @@ export function ProductFormModal({ product, isOpen, onClose, onSaved }: ProductF
     }
   };
 
-  const handleModelFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setUploadingModel(true);
-    try {
-      const res = await uploadAssetToStorage(file, 'models');
-      if (res.success && res.publicUrl) {
-        setModel3dUrl(res.publicUrl);
-      } else {
-        setError(res.error || 'Failed to upload .glb file to perfume-assets bucket.');
-      }
-    } catch (err: any) {
-      setError(err?.message || '3D model upload failed.');
-    } finally {
-      setUploadingModel(false);
-    }
-  };
-
   const setThumbnail = (index: number) => {
     setImages(
       images.map((img, i) => ({
@@ -219,7 +196,6 @@ export function ProductFormModal({ product, isOpen, onClose, onSaved }: ProductF
         volume: volume.trim(),
         short_description: shortDesc.trim(),
         long_description: longDesc.trim(),
-        model_3d_url: model3dUrl.trim() || null,
         is_featured: isFeatured,
         top_notes: topNotes,
         middle_notes: middleNotes,
@@ -585,46 +561,6 @@ export function ProductFormModal({ product, isOpen, onClose, onSaved }: ProductF
               </div>
             </div>
 
-          </div>
-
-          {/* 3D Model & Supabase Storage Bucket Upload */}
-          <div className="p-4 rounded-2xl bg-obsidian-500/60 border border-gold/15 space-y-4">
-            <h4 className="font-serif text-sm text-gold uppercase tracking-wider flex items-center gap-2">
-              <Box className="w-4 h-4 text-gold" />
-              <span>3D Model Asset (.glb / .gltf)</span>
-            </h4>
-
-            <div className="space-y-2">
-              <label className="text-champagne/70 uppercase tracking-wider block">
-                Upload .glb Model File to Supabase Storage Bucket ('perfume-assets')
-              </label>
-              <div className="flex items-center gap-3">
-                <label className="px-4 py-2.5 rounded-xl border border-dashed border-gold/40 hover:border-gold bg-obsidian-400 text-champagne/80 hover:text-gold cursor-pointer transition-colors flex items-center gap-2">
-                  <Upload className="w-4 h-4 text-gold" />
-                  <span>{uploadingModel ? 'Uploading to Supabase...' : 'Select .glb file'}</span>
-                  <input
-                    type="file"
-                    accept=".glb,.gltf"
-                    className="hidden"
-                    onChange={handleModelFileUpload}
-                    disabled={uploadingModel}
-                  />
-                </label>
-
-                {model3dUrl && (
-                  <span className="text-[11px] text-emerald-400 font-mono truncate max-w-xs">
-                    Linked: {model3dUrl.substring(model3dUrl.lastIndexOf('/') + 1)}
-                  </span>
-                )}
-              </div>
-              <input
-                type="text"
-                placeholder="Or paste public 3D .glb URL directly"
-                value={model3dUrl}
-                onChange={(e) => setModel3dUrl(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-obsidian-400 border border-gold/20 text-white text-xs mt-1"
-              />
-            </div>
           </div>
 
           {/* Image Gallery Manager */}

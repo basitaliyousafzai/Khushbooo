@@ -113,7 +113,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       return [...prev, { product, quantity }];
     });
-    setIsCartOpen(true);
+    // Template has no cart drawer — Add to Cart goes straight to the order form
+    setIsCheckoutOpen(true);
   };
 
   const removeFromCart = (productId: string) => {

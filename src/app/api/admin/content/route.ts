@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { createSupabaseAdminClient, isSupabaseConfiguredServer } from '@/lib/supabase/server';
-import { DEFAULT_SITE_CONTENT } from '@/lib/data/site-content';
+import { DEFAULT_SITE_CONTENT, OBSOLETE_CONTENT_KEYS } from '@/lib/data/site-content';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -42,7 +42,9 @@ export async function GET() {
       return NextResponse.json({ items: list });
     }
 
-    return NextResponse.json({ items: data });
+    return NextResponse.json({
+      items: data.filter((item) => !OBSOLETE_CONTENT_KEYS.includes(item.key)),
+    });
   } catch (err: any) {
     console.error('[API /admin/content GET] Exception:', err);
     return NextResponse.json({ items: [], error: err?.message || 'Server error' });

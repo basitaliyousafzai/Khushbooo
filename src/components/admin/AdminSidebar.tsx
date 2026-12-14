@@ -6,11 +6,9 @@ import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard,
   Package,
-  Layers,
   FileText,
   ExternalLink,
   LogOut,
-  Sparkles,
   ShoppingBag
 } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
@@ -35,12 +33,6 @@ export function AdminSidebar() {
       name: 'Inventory & Ledgers',
       href: '/admin/products',
       icon: Package,
-      exact: false,
-    },
-    {
-      name: '3D Background Studio',
-      href: '/admin/background-studio',
-      icon: Layers,
       exact: false,
     },
     {

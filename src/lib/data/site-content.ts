@@ -14,65 +14,10 @@ export const DEFAULT_SITE_CONTENT: Record<string, { value: string; label: string
     label: 'Brand Subtitle',
     category: 'branding',
   },
-  announcement_bar: {
-    value: 'Complimentary nationwide delivery on artisanal perfumes & pure attars above Rs. 4,999',
-    label: 'Announcement Banner Bar',
-    category: 'header',
-  },
-  hero_tagline: {
-    value: 'The Soul of Scent, Sculpted in Time',
-    label: 'Hero Main Headline',
-    category: 'hero',
-  },
   hero_description: {
     value: 'Explore bespoke French extraits de parfum and pure aged Cambodian oud attars hand-distilled from ethical botanicals across Grasse, Kannauj, and Assam.',
     label: 'Hero Subheading / Description',
     category: 'hero',
-  },
-  hero_cta_text: {
-    value: 'Explore Perfumes & Attars',
-    label: 'Hero Primary CTA Button',
-    category: 'hero',
-  },
-  hero_secondary_cta: {
-    value: 'Discover The Notes',
-    label: 'Hero Secondary Button',
-    category: 'hero',
-  },
-  show_3d_bottle: {
-    value: 'false',
-    label: 'Show Interactive 3D Flacon on Hero (true / false)',
-    category: 'hero',
-  },
-  hero_image: {
-    value: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?auto=format&fit=crop&w=1200&q=85',
-    label: 'Hero Showcase Luxury Image URL (When 3D is disabled)',
-    category: 'hero',
-  },
-  scrolly_title: {
-    value: 'The Olfactory Architecture',
-    label: 'Fragrance Notes Explorer Title',
-    category: 'notes',
-  },
-  scrolly_subtitle: {
-    value: 'Every Khushbooo creation unravels through a three-tier olfactory pyramid, lingering on pulse points over twelve hours.',
-    label: 'Fragrance Notes Explorer Subtitle',
-    category: 'notes',
-  },
-  catalogue_title: {
-    value: 'Curated Perfumes & Pure Attars',
-    label: 'Product Catalogue Title',
-    category: 'catalogue',
-  },
-  catalogue_subtitle: {
-    value: 'Each piece is hand-numbered and sealed with our signature wax insignia.',
-    label: 'Product Catalogue Subtitle',
-    category: 'catalogue',
-  },
-  about_title: {
-    value: 'The Khushbooo Artisanal Legacy',
-    label: 'Heritage Section Title',
-    category: 'about',
   },
   about_story: {
     value: 'Hand-poured extracts and pure concentrated attar oils distilled from ethical botanicals across the world. Each flacon is an homage to timeless perfumery traditions, hand-finished with 24k gold leaf accents and matured over six months for peerless depth.',
@@ -145,6 +90,24 @@ export const DEFAULT_SITE_CONTENT: Record<string, { value: string; label: string
     category: 'store',
   },
 };
+
+/**
+ * Content keys from older versions of the site (3D studio, tickers, catalogue...)
+ * that are no longer rendered — hidden from the admin Content Manager.
+ */
+export const OBSOLETE_CONTENT_KEYS: string[] = [
+  'announcement_bar',
+  'hero_tagline',
+  'hero_cta_text',
+  'hero_secondary_cta',
+  'show_3d_bottle',
+  'hero_image',
+  'scrolly_title',
+  'scrolly_subtitle',
+  'catalogue_title',
+  'catalogue_subtitle',
+  'about_title',
+];
 
 /**
  * Fetch all dynamic site content from Supabase (Server Component version)
@@ -254,7 +217,7 @@ export async function getAllSiteContentList(): Promise<SiteContent[]> {
       }));
     }
 
-    return data;
+    return data.filter((item) => !OBSOLETE_CONTENT_KEYS.includes(item.key));
   } catch (err) {
     console.error('Error fetching site_content list:', err);
     return Object.entries(DEFAULT_SITE_CONTENT).map(([key, item]) => ({

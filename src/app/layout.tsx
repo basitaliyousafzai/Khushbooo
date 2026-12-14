@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from 'next';
-import { Cinzel, Montserrat } from 'next/font/google';
+import { DM_Sans, Playfair_Display } from 'next/font/google';
 import './globals.css';
 import { CartProvider } from '@/context/CartContext';
-import { CartDrawer } from '@/components/storefront/CartDrawer';
 import { CheckoutModal } from '@/components/storefront/CheckoutModal';
 import { StructuredData } from '@/components/seo/StructuredData';
 
@@ -12,15 +11,15 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
-const cinzel = Cinzel({
+const dmSans = DM_Sans({
   subsets: ['latin'],
-  variable: '--font-cinzel',
+  variable: '--font-dm-sans',
   display: 'swap',
 });
 
-const montserrat = Montserrat({
+const playfair = Playfair_Display({
   subsets: ['latin'],
-  variable: '--font-montserrat',
+  variable: '--font-playfair',
   display: 'swap',
 });
 
@@ -102,17 +101,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${cinzel.variable} ${montserrat.variable} dark`} suppressHydrationWarning>
+    <html lang="en" className={`${dmSans.variable} ${playfair.variable} dark`} suppressHydrationWarning>
       <head>
         <StructuredData />
       </head>
       <body
-        className="bg-obsidian text-champagne min-h-screen selection:bg-gold/30 selection:text-white antialiased"
+        className="min-h-screen selection:bg-gold/30 selection:text-white antialiased"
         suppressHydrationWarning
       >
         <CartProvider>
           {children}
-          <CartDrawer />
           <CheckoutModal />
         </CartProvider>
       </body>

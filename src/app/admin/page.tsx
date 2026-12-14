@@ -9,8 +9,6 @@ import {
   AlertTriangle,
   ArrowRight,
   Package,
-  Layers,
-  Sparkles,
   Eye,
   CheckCircle2,
   Clock
